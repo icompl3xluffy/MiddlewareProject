@@ -4,6 +4,7 @@ import Project from '../../models/Project.js';
 import { authMiddleware } from '../../utils/auth.js';
 
 const router = Router();
+router.use(authMiddleware); 
 
 async function getOwnedProject(projectId, userId, res) {
   const project = await Project.findById(projectId);

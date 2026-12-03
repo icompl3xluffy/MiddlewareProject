@@ -4,6 +4,7 @@ import Task from '../../models/Task.js';
 import { authMiddleware } from '../../utils/auth.js';
 
 const router = Router();
+router.use(authMiddleware); 
 
 //Post
 router.post('/', async (req, res) => {
