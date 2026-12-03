@@ -1,30 +1,22 @@
-import { Schema, model } from 'mongoose';
-import bcrypt from 'bcrypt';
+import { Router } from 'express';
+import User from '../../models/User.js';
+import { signToken } from '../../utils/auth.js';
 
-const userSchema = new Schema({
-  username: { type: String, required: true, trim: true },
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-    match: [/.+@.+\..+/, 'Must use a valid email address'],
-  },
-  password: { type: String, required: true, minlength: 6 },
-});
+const router = Router();
 
 
-userSchema.pre('save', async function (next) {
-  if (this.isNew || this.isModified('password')) {
-    this.password = await bcrypt.hash(this.password, 10);
+router.post('/register', async (req, res) => {
+  try {
+    const user = await User.create(req.body);
+    const token = signToken(user);
+    res.status(201).json({
+      token,
+      user: { _id: user._id, username: user.username, email: user.email },
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: 'Email already in use.' });
+    }
+    res.status(400).json({ message: err.message });
   }
-  next();
 });
-
-
-userSchema.methods.isCorrectPassword = function (password) {
-  return bcrypt.compare(password, this.password);
-};
-
-const User = model('User', userSchema);
-export default User;

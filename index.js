@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import dns from 'node:dns';
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 import express from 'express';
 import db from './config/connection.js';
 import userRoutes from './routes/api/userRoutes.js';
