@@ -29,3 +29,14 @@ router.post('/login', async (req, res) => {
     if (!user || !(await user.isCorrectPassword(password))) {
       return res.status(401).json({ message: 'Incorrect email or password.' });
     }
+    const token = signToken(user);
+    res.json({
+      token,
+      user: { _id: user._id, username: user.username, email: user.email },
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+export default router;
