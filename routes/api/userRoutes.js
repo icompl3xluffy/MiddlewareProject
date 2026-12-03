@@ -20,3 +20,12 @@ router.post('/register', async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 });
+
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+
+    if (!user || !(await user.isCorrectPassword(password))) {
+      return res.status(401).json({ message: 'Incorrect email or password.' });
+    }
